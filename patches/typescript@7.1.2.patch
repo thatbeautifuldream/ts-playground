@@ -1,0 +1,14 @@
+diff --git a/package.json b/package.json
+index 0b091e21cf37185181c25a93df5419648d484c5d..4bac5d79137092914b90decba159956771c1b0ec 100644
+--- a/package.json
++++ b/package.json
+@@ -33,9 +33,6 @@
+         "vendor",
+         "NOTICE.txt"
+     ],
+-    "bin": {
+-        "tsc": "./bin/tsc"
+-    },
+     "exports": {
+         "./package.json": "./package.json",
+         "./schemas/tsconfig.schema.json": "./schemas/tsconfig.schema.json",

@@ -44,6 +44,8 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@typescript/typescript-wasip1-wasm": "7.1.2",
+    "@typescript/wasm-host": "npm:typescript@7.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",

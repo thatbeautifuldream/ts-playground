@@ -1,6 +1,56 @@
 import { compressToEncodedURIComponent } from "lz-string";
 import { test, expect } from "@playwright/test";
 
+// CodeMirror ignores acceptance keys for 75 ms after opening the completion list.
+const completionInteractionDelay = 100;
+
+test("the default WASM compiler powers the editor and Run", async ({ page }) => {
+  const wasm = page.waitForResponse(response => response.url().endsWith("/tsc.wasm") && response.ok());
+  await page.goto("/");
+  const editor = page.locator(".cm-content");
+  await editor.fill("const numbers = [1, 2, 3];\nnumbers");
+  await editor.pressSequentially(".ma");
+  expect((await wasm).headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
+  await expect(page.getByRole("option", { name: "map", exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByText(/Calls a defined callback function/)).toBeVisible();
+  await page.waitForTimeout(completionInteractionDelay);
+  await editor.press("Tab");
+  await expect(editor).toContainText("numbers.map");
+
+  await editor.fill('const item = { "full-name": "Ada" };\nitem');
+  await editor.pressSequentially(".");
+  await page.getByRole("option", { name: "full-name", exact: true }).click();
+  await expect(editor).toContainText('item["full-name"]');
+
+  await editor.fill('const label = "😀"; const count: number = "wrong";');
+  const run = page.getByRole("button", { name: "Run", exact: true });
+  await run.click();
+  await expect(page.getByRole("button", { name: /Line 1:27.*not assignable/ })).toBeVisible();
+  await expect(editor.locator(".cm-lintRange-error")).toHaveText("count");
+
+  await editor.fill('enum Result { OK = 7 }\nconsole.log(Result.OK);\nthrow new Error("WASM run");');
+  await run.click();
+  await expect(page.getByText("7", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Error: WASM run/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Line 3:7" })).toBeVisible();
+
+  await editor.fill("const value:number=7");
+  await editor.press("Control+s");
+  await expect(editor).toHaveText("const value: number = 7");
+});
+
+test("the JavaScript compiler takes over if WASM cannot load", async ({ page }) => {
+  await page.route("**/tsc.wasm", route => route.abort("failed"));
+  await page.goto("/");
+  const editor = page.locator(".cm-content");
+  await editor.fill("const numbers = [1, 2, 3];\nnumbers");
+  await editor.pressSequentially(".");
+  await expect(page.getByRole("option", { name: "map", exact: true })).toBeVisible();
+  await editor.fill("const answer: number = 42; console.log(answer);");
+  await page.getByRole("button", { name: "Run", exact: true }).click();
+  await expect(page.getByText("42", { exact: true })).toBeVisible();
+});
+
 test("execution can be interrupted and a later run succeeds", async ({ page }) => {
   await page.goto("/");
   const editor = page.locator(".cm-content");
@@ -220,6 +270,7 @@ test("array member completions filter and accept with Tab", async ({ page }) => 
   await expect(list.getByRole("option", { name: "reduce", exact: true })).toBeAttached();
   await editor.pressSequentially("ma");
   await expect(list.getByRole("option", { name: "map", exact: true })).toBeVisible();
+  await page.waitForTimeout(completionInteractionDelay);
   await editor.press("Tab");
   await expect(editor).toContainText("numbers.map");
   await expect(list).not.toBeVisible();
@@ -238,6 +289,7 @@ test("completions respect inferred types and user-defined members on mobile", as
   await editor.fill('const greeting = "hello";\ngreeting');
   await editor.pressSequentially(".toU");
   await expect(page.getByRole("option", { name: "toUpperCase", exact: true })).toBeVisible({ timeout: 15000 });
+  await page.waitForTimeout(completionInteractionDelay);
   await editor.press("Enter");
   await expect(editor).toContainText("greeting.toUpperCase");
   await editor.fill('const user: { name: string; age: number } = { name: "Ada", age: 36 };\nuser');

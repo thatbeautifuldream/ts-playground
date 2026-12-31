@@ -1,6 +1,6 @@
 import type { TypeCompletions } from "./completions";
 import type { CodeDiagnostic } from "./diagnostics";
-import type { TranspileResponse } from "./ts-worker";
+import type { TranspileRequest, TranspileResponse } from "./ts-worker";
 
 export interface TranspileResult {
   success: boolean;
@@ -48,13 +48,13 @@ function getWorker(): Promise<Worker> {
   return workerPromise;
 }
 
-async function request(kind: "transpile" | "format" | "diagnose" | "complete" | "completionDetails", code: string, position?: number, label?: string) {
+async function request(kind: TranspileRequest["kind"], code: string, position?: number, label?: string) {
   try {
     const worker = await getWorker();
     const id = ++requestCounter;
     return await new Promise<TranspileResult>((resolve, reject) => {
       pending.set(id, { resolve, reject });
-      worker.postMessage({ id, kind, code, position, label });
+      worker.postMessage({ id, kind, code, position, label } satisfies TranspileRequest);
     });
   } catch (error) {
     return {
