@@ -13,7 +13,7 @@ export function SnippetsMenu({ onThemeToggle, onFormat }: { onThemeToggle?: () =
   const [notice, setNotice] = useState("");
   const replace = (code: string) => { useReplStore.getState().replaceCode(code); setOpen(false); };
   return <Popover open={open} onOpenChange={setOpen}>
-    <PopoverTrigger asChild><Button type="button" size="sm" variant="ghost" className="relative h-8 px-2"><span className="lg:hidden">More</span><span className="hidden lg:inline">Snippets</span><TouchTarget /></Button></PopoverTrigger>
+    <PopoverTrigger asChild><Button type="button" size="sm" variant="ghost" className="relative h-12 min-w-12 px-1.5 lg:h-8 lg:min-w-0 lg:px-2"><span className="lg:hidden">More</span><span className="hidden lg:inline">Snippets</span><TouchTarget /></Button></PopoverTrigger>
     <PopoverContent align="end" className="flex max-h-[calc(100dvh-4rem)] w-80 max-w-[calc(100vw-1rem)] flex-col gap-3 overflow-auto">
       <div className="flex flex-wrap items-center gap-2">
         <Button type="button" size="sm" variant="ghost" onClick={() => replace("")}>New snippet</Button>

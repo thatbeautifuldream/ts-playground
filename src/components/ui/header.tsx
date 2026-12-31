@@ -34,7 +34,7 @@ interface HeaderProps {
 
 export function Header({ onRun, onThemeToggle, getShareUrl, onFormat, onTerminalToggle, terminalOpen, running }: HeaderProps) {
   return (
-    <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-3 sm:px-4">
+    <header className="hidden h-10 shrink-0 items-center justify-between gap-2 border-b border-border bg-background px-4 lg:flex">
       <div className="min-w-0 truncate text-sm font-medium">
         <Link href="/" aria-label="Homepage">TS Playground</Link>
       </div>
@@ -67,7 +67,7 @@ export function Header({ onRun, onThemeToggle, getShareUrl, onFormat, onTerminal
   );
 }
 
-function SharePopover({ getShareUrl }: { getShareUrl: () => string }) {
+export function SharePopover({ getShareUrl }: { getShareUrl: () => string }) {
   const [url, setUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
@@ -107,7 +107,7 @@ function SharePopover({ getShareUrl }: { getShareUrl: () => string }) {
         <Button
           variant="ghost"
           size="sm"
-          className="relative h-8 px-2"
+          className="relative h-12 min-w-12 px-1.5 lg:h-8 lg:min-w-0 lg:px-2"
           type="button"
           title="Share"
         >

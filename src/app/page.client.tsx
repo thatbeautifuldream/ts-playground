@@ -5,7 +5,8 @@ import { indentMore } from "@codemirror/commands";
 import { useVisualViewport } from "@/hooks/use-visual-viewport";
 import { Terminal } from "@/components/repl/terminal";
 import { Editor } from "@/components/repl/editor";
-import { Header } from "@/components/ui/header";
+import { SnippetsMenu } from "@/components/repl/snippets-menu";
+import { Header, SharePopover } from "@/components/ui/header";
 import { Button } from "@/components/ui/button";
 import { TouchTarget } from "@/components/ui/touch-target";
 import {
@@ -156,7 +157,6 @@ export function PageClient() {
       {snapshotNotice && <div role="status" className="flex shrink-0 items-center justify-between gap-3 border-b border-rule px-3 py-2 text-base text-muted-foreground sm:text-sm"><p>{snapshotNotice}</p><Button type="button" variant="ghost" size="sm" className="shrink-0" onClick={() => setSnapshotNotice("")}>Dismiss</Button></div>}
       {isMobile ? (
         <>
-          <Header onThemeToggle={toggleTheme} getShareUrl={getShareUrl} onFormat={handleFormat} />
           <MobileToolbar
             mobileView={mobileView}
             setMobileView={setMobileView}
@@ -164,6 +164,9 @@ export function PageClient() {
             onToggleKeys={() => { setKeysOpen(value => !value); setMobileView("editor"); }}
             onRun={runCode}
             running={running}
+            getShareUrl={getShareUrl}
+            onFormat={handleFormat}
+            onThemeToggle={toggleTheme}
           />
           <div className="flex-1 min-h-0 flex flex-col">
             <div
@@ -245,6 +248,9 @@ function MobileToolbar({
   onToggleKeys,
   onRun,
   running,
+  getShareUrl,
+  onFormat,
+  onThemeToggle,
 }: {
   mobileView: MobileView;
   setMobileView: (v: MobileView) => void;
@@ -252,10 +258,13 @@ function MobileToolbar({
   onToggleKeys: () => void;
   onRun: () => void;
   running: boolean;
+  getShareUrl: () => string;
+  onFormat: () => void;
+  onThemeToggle: () => void;
 }) {
   return (
-    <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border px-3">
-      <div className="flex min-w-0 items-center gap-2" role="group" aria-label="Workspace view">
+    <header aria-label="Playground controls" className="flex shrink-0 items-center justify-between border-b border-border bg-background px-1 sm:px-3">
+      <div className="flex shrink-0 items-center" role="group" aria-label="Workspace view">
         {(["editor", "console"] as const).map((view) => (
           <button
             key={view}
@@ -264,24 +273,24 @@ function MobileToolbar({
             aria-pressed={mobileView === view}
             aria-controls={view === "console" ? "terminal-panel" : undefined}
             title={view === "console" ? "Toggle console (Ctrl+` / Cmd+J)" : "Show code"}
-            className={cn(
-              "relative h-8 shrink-0 rounded-md px-2 text-sm font-medium",
-              mobileView === view ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground"
-            )}
+            className="group flex h-12 min-w-12 shrink-0 items-center justify-center rounded-md text-sm font-medium"
           >
-            {view === "editor" ? "Code" : "Console"}
-            <TouchTarget />
+            <span className="rounded-md px-1.5 py-1.5 text-muted-foreground group-hover:text-foreground group-aria-pressed:bg-muted group-aria-pressed:text-foreground">
+              {view === "editor" ? "Code" : "Console"}
+            </span>
           </button>
         ))}
       </div>
-      <div className="flex shrink-0 items-center gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onToggleKeys} aria-pressed={keysOpen} aria-controls="editing-keys" className="relative h-8 px-2" title="Show editing keys">
-          Keys<TouchTarget />
+      <div className="flex shrink-0 items-center sm:gap-1">
+        <Button type="button" variant="ghost" size="sm" onClick={onToggleKeys} aria-pressed={keysOpen} aria-controls="editing-keys" className="h-12 min-w-12 px-1.5" title="Show editing keys">
+          Keys
         </Button>
-        <Button type="button" size="sm" onClick={onRun} className="relative h-8 px-3" title="Run (Option/Alt+Enter)" aria-keyshortcuts="Alt+Enter">
+        <SharePopover getShareUrl={getShareUrl} />
+        <SnippetsMenu onFormat={onFormat} onThemeToggle={onThemeToggle} />
+        <Button type="button" size="sm" onClick={onRun} className="relative h-8 min-w-12 px-1.5" title="Run (Option/Alt+Enter)" aria-keyshortcuts="Alt+Enter">
           {running ? "Stop" : "Run"}<TouchTarget />
         </Button>
       </div>
-    </div>
+    </header>
   );
 }

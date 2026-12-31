@@ -235,11 +235,24 @@ for (const width of [320, 390, 768, 1280]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
       await expect(page.getByRole("button", { name: "Run", exact: true })).toBeVisible();
       if (width < 1024) {
+        const toolbar = page.locator("header");
+        await expect(toolbar).toHaveCount(1);
+        await expect(toolbar.getByRole("link", { name: "Homepage" })).toHaveCount(0);
+        for (const name of ["Code", "Console", "Keys", "Share", "More", "Run"]) {
+          await expect(toolbar.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
+        }
+        const size = await toolbar.boundingBox();
+        expect(size!.height).toBeLessThanOrEqual(49);
+        await toolbar.getByRole("button", { name: "Share", exact: true }).click();
+        await expect(page.getByRole("textbox", { name: "Snapshot link" })).toBeVisible();
+        await page.keyboard.press("Escape");
         await page.getByRole("button", { name: "Keys", exact: true }).click();
         await expect(page.getByRole("button", { name: "Insert braces", exact: true })).toBeVisible();
         await page.getByRole("button", { name: "More", exact: true }).click();
         await expect(page.getByRole("button", { name: "Format code", exact: true })).toBeVisible();
         await page.keyboard.press("Escape");
+      } else {
+        await expect(page.getByRole("link", { name: "Homepage" })).toBeVisible();
       }
       await page.screenshot({ animations: "disabled", path: `/tmp/playground-final-${width}-${colorScheme}.png` });
     });
